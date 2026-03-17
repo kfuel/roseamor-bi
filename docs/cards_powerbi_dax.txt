@@ -1,0 +1,98 @@
+// =============================================================================
+// Desarrollado por: Ing. Kevin Fuel
+// Archivo: cards_powerbi_dax.txt
+// Descripción: Las 5 medidas DAX con tarjetas HTML estilo Apple Light
+//              para usar con el visual "HTML Content" de Nova Silva en Power BI
+// =============================================================================
+
+// ─────────────────────────────────────────────────────────────────────────────
+// TARJETA 1 — VENTAS TOTALES  (franja roja #FF3B30)
+// ─────────────────────────────────────────────────────────────────────────────
+Card_VentasTotales =
+VAR val = SUM(clean_orders[revenue])
+VAR fmt = "$" & FORMAT(val / 1000000, "0.00") & "M"
+RETURN
+"<div style='font-family:Inter,system-ui,sans-serif;background:#FFFFFF;border:1px solid #D2D2D7;border-radius:14px;padding:20px 20px 16px;position:relative;overflow:hidden;height:140px;box-shadow:0 1px 3px rgba(0,0,0,.06)'>
+<div style='position:absolute;top:0;left:0;right:0;height:3px;background:#FF3B30;border-radius:14px 14px 0 0'></div>
+<div style='width:34px;height:34px;background:#FFF0EF;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1rem;margin-bottom:10px'>&#128176;</div>
+<div style='font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#6E6E73;margin-bottom:4px'>Ventas Totales</div>
+<div style='font-size:30px;font-weight:700;color:#1D1D1F;letter-spacing:-0.5px;line-height:1'>" & fmt & "</div>
+<div style='margin-top:10px'>
+<span style='background:#F0FFF4;color:#1a7f33;font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px'>&#9650; Revenue bruto</span>
+</div>
+</div>"
+
+
+// ─────────────────────────────────────────────────────────────────────────────
+// TARJETA 2 — MARGEN TOTAL  (franja naranja #FF9500)
+// ─────────────────────────────────────────────────────────────────────────────
+Card_MargenTotal =
+VAR rev    = SUM(clean_orders[revenue])
+VAR cost   = SUMX(clean_orders, clean_orders[quantity] * RELATED(clean_products[cost]))
+VAR margin = rev - cost
+VAR pct    = DIVIDE(margin, rev, 0) * 100
+VAR fmt    = "$" & FORMAT(margin / 1000000, "0.00") & "M"
+RETURN
+"<div style='font-family:Inter,system-ui,sans-serif;background:#FFFFFF;border:1px solid #D2D2D7;border-radius:14px;padding:20px 20px 16px;position:relative;overflow:hidden;height:140px;box-shadow:0 1px 3px rgba(0,0,0,.06)'>
+<div style='position:absolute;top:0;left:0;right:0;height:3px;background:#FF9500;border-radius:14px 14px 0 0'></div>
+<div style='width:34px;height:34px;background:#FFF8EE;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1rem;margin-bottom:10px'>&#128200;</div>
+<div style='font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#6E6E73;margin-bottom:4px'>Margen Total</div>
+<div style='font-size:30px;font-weight:700;color:#1D1D1F;letter-spacing:-0.5px;line-height:1'>" & fmt & "</div>
+<div style='margin-top:10px'>
+<span style='background:#FFF8EE;color:#c65f00;font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px'>" & FORMAT(pct, "0.0") & "% margen bruto</span>
+</div>
+</div>"
+
+
+// ─────────────────────────────────────────────────────────────────────────────
+// TARJETA 3 — NÚMERO DE PEDIDOS  (franja verde #34C759)
+// ─────────────────────────────────────────────────────────────────────────────
+Card_Pedidos =
+VAR val = DISTINCTCOUNT(clean_orders[order_id])
+RETURN
+"<div style='font-family:Inter,system-ui,sans-serif;background:#FFFFFF;border:1px solid #D2D2D7;border-radius:14px;padding:20px 20px 16px;position:relative;overflow:hidden;height:140px;box-shadow:0 1px 3px rgba(0,0,0,.06)'>
+<div style='position:absolute;top:0;left:0;right:0;height:3px;background:#34C759;border-radius:14px 14px 0 0'></div>
+<div style='width:34px;height:34px;background:#F0FFF4;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1rem;margin-bottom:10px'>&#128230;</div>
+<div style='font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#6E6E73;margin-bottom:4px'>N&#250;mero de Pedidos</div>
+<div style='font-size:30px;font-weight:700;color:#1D1D1F;letter-spacing:-0.5px;line-height:1'>" & FORMAT(val, "#,##0") & "</div>
+<div style='margin-top:10px'>
+<span style='background:#F0FFF4;color:#1a7f33;font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px'>&#10003; &#211;rdenes limpias</span>
+</div>
+</div>"
+
+
+// ─────────────────────────────────────────────────────────────────────────────
+// TARJETA 4 — TICKET PROMEDIO  (franja azul #007AFF)
+// ─────────────────────────────────────────────────────────────────────────────
+Card_TicketPromedio =
+VAR rev = SUM(clean_orders[revenue])
+VAR ord = DISTINCTCOUNT(clean_orders[order_id])
+VAR val = DIVIDE(rev, ord, 0)
+VAR fmt = "$" & FORMAT(val / 1000, "0.0") & "K"
+RETURN
+"<div style='font-family:Inter,system-ui,sans-serif;background:#FFFFFF;border:1px solid #D2D2D7;border-radius:14px;padding:20px 20px 16px;position:relative;overflow:hidden;height:140px;box-shadow:0 1px 3px rgba(0,0,0,.06)'>
+<div style='position:absolute;top:0;left:0;right:0;height:3px;background:#007AFF;border-radius:14px 14px 0 0'></div>
+<div style='width:34px;height:34px;background:#EFF6FF;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1rem;margin-bottom:10px'>&#127903;</div>
+<div style='font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#6E6E73;margin-bottom:4px'>Ticket Promedio</div>
+<div style='font-size:30px;font-weight:700;color:#1D1D1F;letter-spacing:-0.5px;line-height:1'>" & fmt & "</div>
+<div style='margin-top:10px'>
+<span style='background:#EFF6FF;color:#007AFF;font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px'>Revenue / Pedidos</span>
+</div>
+</div>"
+
+
+// ─────────────────────────────────────────────────────────────────────────────
+// TARJETA 5 — CLIENTES ACTIVOS  (franja púrpura #AF52DE)
+// ─────────────────────────────────────────────────────────────────────────────
+Card_Clientes =
+VAR val = DISTINCTCOUNT(clean_orders[customer_id])
+RETURN
+"<div style='font-family:Inter,system-ui,sans-serif;background:#FFFFFF;border:1px solid #D2D2D7;border-radius:14px;padding:20px 20px 16px;position:relative;overflow:hidden;height:140px;box-shadow:0 1px 3px rgba(0,0,0,.06)'>
+<div style='position:absolute;top:0;left:0;right:0;height:3px;background:#AF52DE;border-radius:14px 14px 0 0'></div>
+<div style='width:34px;height:34px;background:#F8F0FF;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1rem;margin-bottom:10px'>&#128101;</div>
+<div style='font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#6E6E73;margin-bottom:4px'>Clientes Activos</div>
+<div style='font-size:30px;font-weight:700;color:#1D1D1F;letter-spacing:-0.5px;line-height:1'>" & FORMAT(val, "#,##0") & "</div>
+<div style='margin-top:10px'>
+<span style='background:#F8F0FF;color:#AF52DE;font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px'>10 pa&#237;ses</span>
+</div>
+</div>"

@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RoseAmor — Dashboard de Verificación</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F5F5F7;--card:#FFFFFF;--border:#D2D2D7;--border2:#E5E5EA;
+  --t1:#1D1D1F;--t2:#3A3A3C;--t3:#6E6E73;--t4:#AEAEB2;
+  --red:#FF3B30;--red-lt:#FFF0EF;--red-md:#FFD7D5;
+  --orange:#FF9500;--orange-lt:#FFF8EE;
+  --green:#34C759;--green-lt:#F0FFF4;
+  --blue:#007AFF;--blue-lt:#EFF6FF;
+  --purple:#AF52DE;--purple-lt:#F8F0FF;
+  --sh:0 1px 4px rgba(0,0,0,.08),0 0 1px rgba(0,0,0,.04);
+  --sh2:0 4px 16px rgba(0,0,0,.1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--t1);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+
+/* HEADER */
+header{background:rgba(245,245,247,.9);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 28px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.logo{display:flex;align-items:center;gap:10px;font-size:1.1rem;font-weight:800;color:var(--t1)}
+.logo-icon{width:32px;height:32px;background:var(--red);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.logo span{color:var(--red)}
+.header-r{display:flex;align-items:center;gap:8px}
+.hbadge{font-size:11px;font-weight:600;padding:4px 10px;border-radius:20px}
+.live{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:#1a7f33;background:var(--green-lt);padding:4px 10px;border-radius:20px}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+
+/* FILTROS */
+.filters{background:var(--card);border-bottom:1px solid var(--border);padding:10px 28px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.fg{display:flex;align-items:center;gap:6px}
+.fg label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--t4)}
+.fg select,.fg input{background:var(--bg);border:1px solid var(--border);color:var(--t2);padding:5px 10px;border-radius:8px;font-size:12px;font-family:'Inter',sans-serif;cursor:pointer;min-width:110px;transition:border-color .15s}
+.fg select:focus,.fg input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,122,255,.1)}
+.sep{width:1px;height:18px;background:var(--border2)}
+.btn-r{margin-left:auto;background:var(--bg);border:1px solid var(--border);color:var(--t3);padding:5px 14px;border-radius:8px;cursor:pointer;font-size:12px;font-family:'Inter',sans-serif;font-weight:500;transition:all .15s}
+.btn-r:hover{background:var(--red-lt);border-color:var(--red-md);color:var(--red)}
+
+/* MAIN */
+.main{padding:22px 28px 48px;max-width:1700px;margin:0 auto}
+.sec{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--t4);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.sec::after{content:'';flex:1;height:1px;background:var(--border2)}
+
+/* KPI GRID */
+.kpi-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:20px}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 18px 16px;box-shadow:var(--sh);transition:box-shadow .2s,transform .2s;position:relative;overflow:hidden}
+.kpi:hover{box-shadow:var(--sh2);transform:translateY(-2px)}
+.kpi-stripe{position:absolute;top:0;left:0;right:0;height:4px;border-radius:14px 14px 0 0}
+.kpi-top{display:flex;align-items:center;gap:10px;margin-bottom:12px;margin-top:4px}
+.kpi-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.kpi-label{font-size:13px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;color:var(--t3)}
+.kpi-val{font-size:32px;font-weight:800;color:var(--t1);letter-spacing:-1px;line-height:1;margin-bottom:12px}
+.kpi-badge{display:inline-flex;align-items:center;font-size:12px;font-weight:600;padding:3px 10px;border-radius:20px}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 20px;box-shadow:var(--sh)}
+.ct{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--t4);margin-bottom:16px;display:flex;align-items:center;gap:7px}
+.ct-dot{width:6px;height:6px;border-radius:50%}
+
+/* GRIDS */
+.g3{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-bottom:12px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+
+/* CHANNEL LAYOUT */
+.ch-wrap{display:flex;align-items:center;gap:14px;height:230px}
+.ch-legend{display:flex;flex-direction:column;gap:8px;min-width:155px}
+.ch-item{display:flex;align-items:center;gap:8px;font-size:13px}
+.ch-sw{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+.ch-name{flex:1;color:var(--t2)}
+.ch-val{font-weight:700;color:var(--t1)}
+.ch-pct{font-size:11px;color:var(--t4)}
+
+/* COUNTRY */
+.country-rows{display:flex;flex-direction:column;gap:10px;margin-top:4px}
+.cr{display:flex;align-items:center;gap:10px}
+.cn{font-size:13px;color:var(--t2);width:100px;flex-shrink:0}
+.cb-bg{flex:1;height:6px;background:var(--bg);border-radius:3px;overflow:hidden;border:1px solid var(--border2)}
+.cb-fill{height:100%;border-radius:3px;background:var(--red)}
+.cv{font-size:12px;font-weight:700;color:var(--t1);width:68px;text-align:right;flex-shrink:0}
+
+/* TABLES */
+.tbl-wrap{overflow-y:auto;max-height:290px}
+.tbl-wrap::-webkit-scrollbar{width:3px}
+.tbl-wrap::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{position:sticky;top:0;background:var(--card);text-align:left;font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--t4);padding:0 8px 10px;border-bottom:1px solid var(--border2)}
+thead th:last-child{text-align:right}
+tbody tr{border-bottom:1px solid var(--bg);transition:background .1s}
+tbody tr:hover td{background:var(--bg)}
+tbody td{padding:8px 8px;color:var(--t2);vertical-align:middle}
+tbody td:last-child{text-align:right;font-weight:700;color:var(--t1)}
+.rank{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:5px;background:var(--bg);font-size:11px;font-weight:700;color:var(--t4);margin-right:4px}
+.rank.t{background:var(--red-md);color:var(--red)}
+.pill{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600;background:var(--bg);color:var(--t3)}
+.pill.ret{background:var(--green-lt);color:#1a7f33}
+.pill.dist{background:var(--blue-lt);color:var(--blue)}
+.pill.whl{background:var(--orange-lt);color:#c65f00}
+.pill.eco{background:var(--red-lt);color:var(--red)}
+.pill.corp{background:var(--purple-lt);color:var(--purple)}
+.bar-m{height:3px;background:var(--bg);border-radius:2px;margin-top:4px;overflow:hidden}
+.bar-mf{height:100%;background:var(--red);border-radius:2px}
+
+/* VERIFY BOX */
+.verify{background:var(--green-lt);border:1px solid #b7efc5;border-radius:12px;padding:14px 18px;margin-bottom:20px;display:flex;align-items:center;gap:10px;font-size:13px;color:#1a7f33;font-weight:500}
+
+footer{text-align:center;padding:20px;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--t4);border-top:1px solid var(--border2)}
+
+@media(max-width:1100px){.kpi-grid{grid-template-columns:repeat(3,1fr)}.g3,.g2{grid-template-columns:1fr}}
+@media(max-width:700px){.kpi-grid{grid-template-columns:repeat(2,1fr)}.main{padding:14px}.filters,.header{padding-left:14px;padding-right:14px}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🌹</div>
+    Rose<span>amor</span> &nbsp;<span style="font-size:12px;font-weight:500;color:var(--t4)">Dashboard de Verificación</span>
+  </div>
+  <div class="header-r">
+    <div class="live"><div class="live-dot"></div>Datos reales calculados</div>
+    <span class="hbadge" style="background:var(--red-lt);color:var(--red)">Power BI Check</span>
+    <span class="hbadge" style="background:var(--bg);border:1px solid var(--border);color:var(--t3)">Ing. Kevin Fuel</span>
+  </div>
+</header>
+
+<div class="filters">
+  <div class="fg"><label>Desde</label><input type="date" id="f-from" value="2024-01-01"></div>
+  <div class="fg"><label>Hasta</label><input type="date" id="f-to" value="2026-01-31"></div>
+  <div class="sep"></div>
+  <div class="fg"><label>Canal</label>
+    <select id="f-ch"><option value="">Todos</option><option>ecommerce</option><option>wholesale</option><option>retail</option><option>export</option></select>
+  </div>
+  <div class="fg"><label>Categoría</label>
+    <select id="f-cat"><option value="">Todas</option><option>Standard</option><option>Gift Box</option><option>Luxury</option><option>Seasonal</option><option>Premium</option></select>
+  </div>
+  <div class="fg"><label>País</label>
+    <select id="f-ctr"><option value="">Todos</option><option>France</option><option>Germany</option><option>UK</option><option>Spain</option><option>USA</option><option>Ecuador</option><option>Netherlands</option><option>Mexico</option><option>Chile</option><option>Canada</option></select>
+  </div>
+  <button class="btn-r" onclick="reset()">↺ Limpiar</button>
+</div>
+
+<div class="main">
+
+  <div class="verify">
+    ✅ &nbsp;Usa estos valores para verificar que Power BI muestra los mismos números. Si coinciden, los cálculos están correctos.
+  </div>
+
+  <div class="sec">KPIs principales</div>
+  <div class="kpi-grid">
+
+    <div class="kpi">
+      <div class="kpi-stripe" style="background:var(--red)"></div>
+      <div class="kpi-top">
+        <div class="kpi-icon" style="background:var(--red-lt)">💰</div>
+        <div class="kpi-label">Ventas Totales</div>
+      </div>
+      <div class="kpi-val" id="kv1">$1.55M</div>
+      <div><span class="kpi-badge" style="background:var(--green-lt);color:#1a7f33">▲ Revenue bruto</span></div>
+    </div>
+
+    <div class="kpi">
+      <div class="kpi-stripe" style="background:var(--orange)"></div>
+      <div class="kpi-top">
+        <div class="kpi-icon" style="background:var(--orange-lt)">📈</div>
+        <div class="kpi-label">Margen Total</div>
+      </div>
+      <div class="kpi-val" id="kv2">$1.03M</div>
+      <div><span class="kpi-badge" style="background:var(--orange-lt);color:#c65f00" id="kv2p">66.5% margen</span></div>
+    </div>
+
+    <div class="kpi">
+      <div class="kpi-stripe" style="background:var(--green)"></div>
+      <div class="kpi-top">
+        <div class="kpi-icon" style="background:var(--green-lt)">📦</div>
+        <div class="kpi-label">Número de Pedidos</div>
+      </div>
+      <div class="kpi-val" id="kv3">1,476</div>
+      <div><span class="kpi-badge" style="background:var(--green-lt);color:#1a7f33">✓ Órdenes limpias</span></div>
+    </div>
+
+    <div class="kpi">
+      <div class="kpi-stripe" style="background:var(--blue)"></div>
+      <div class="kpi-top">
+        <div class="kpi-icon" style="background:var(--blue-lt)">🎟</div>
+        <div class="kpi-label">Ticket Promedio</div>
+      </div>
+      <div class="kpi-val" id="kv4">$1.0K</div>
+      <div><span class="kpi-badge" style="background:var(--blue-lt);color:var(--blue)">Revenue / Pedidos</span></div>
+    </div>
+
+    <div class="kpi">
+      <div class="kpi-stripe" style="background:var(--purple)"></div>
+      <div class="kpi-top">
+        <div class="kpi-icon" style="background:var(--purple-lt)">👥</div>
+        <div class="kpi-label">Clientes Activos</div>
+      </div>
+      <div class="kpi-val" id="kv5">200</div>
+      <div><span class="kpi-badge" style="background:var(--purple-lt);color:var(--purple)">10 países</span></div>
+    </div>
+
+  </div>
+
+  <div class="sec">Evolución mensual & Canal</div>
+  <div class="g3">
+    <div class="card">
+      <div class="ct"><span class="ct-dot" style="background:var(--red)"></span>Ventas por Mes — Revenue vs Margen</div>
+      <div style="height:240px"><canvas id="c-monthly"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="ct"><span class="ct-dot" style="background:var(--orange)"></span>Ventas por Canal</div>
+      <div class="ch-wrap">
+        <div style="flex:1;height:100%"><canvas id="c-channel"></canvas></div>
+        <div class="ch-legend" id="ch-leg"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">Categorías & Países</div>
+  <div class="g2">
+    <div class="card">
+      <div class="ct"><span class="ct-dot" style="background:var(--green)"></span>Revenue & Margen por Categoría</div>
+      <div style="height:230px"><canvas id="c-cat"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="ct"><span class="ct-dot" style="background:var(--blue)"></span>Top 10 Países por Ingresos</div>
+      <div class="country-rows" id="c-countries"></div>
+    </div>
+  </div>
+
+  <div class="sec">Top 10 Clientes & Productos</div>
+  <div class="g2">
+    <div class="card">
+      <div class="ct"><span class="ct-dot" style="background:var(--red)"></span>Top 10 Clientes por Ingresos</div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Cliente</th><th>Segmento</th><th>País</th><th>Órdenes</th><th>Revenue</th></tr></thead>
+          <tbody id="t-cust"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ct"><span class="ct-dot" style="background:var(--orange)"></span>Top 10 Productos más Vendidos</div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>#</th><th>SKU</th><th>Categoría</th><th>Unidades</th><th>Margen</th><th>Revenue</th></tr></thead>
+          <tbody id="t-prod"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>Desarrollado por: Ing. Kevin Fuel &nbsp;·&nbsp; RoseAmor Sales Intelligence &nbsp;·&nbsp; Dashboard de Verificación Power BI</footer>
+
+<script>
+const RAW = {
+  by_month:[{m:"2024-01",r:59718.95,mg:38560.52,o:57},{m:"2024-02",r:53612.70,mg:33610.48,o:56},{m:"2024-03",r:64985.22,mg:42593.97,o:58},{m:"2024-04",r:63265.98,mg:43367.99,o:59},{m:"2024-05",r:68029.00,mg:45059.01,o:63},{m:"2024-06",r:54530.15,mg:36362.11,o:47},{m:"2024-07",r:63557.69,mg:40756.20,o:62},{m:"2024-08",r:83365.09,mg:58159.68,o:74},{m:"2024-09",r:68302.41,mg:46682.24,o:62},{m:"2024-10",r:76540.75,mg:48723.15,o:66},{m:"2024-11",r:57438.54,mg:38140.58,o:60},{m:"2024-12",r:66512.17,mg:43309.31,o:69},{m:"2025-01",r:62347.18,mg:45144.25,o:55},{m:"2025-02",r:65008.74,mg:43036.08,o:63},{m:"2025-03",r:51971.46,mg:33035.25,o:49},{m:"2025-04",r:51682.82,mg:34788.06,o:57},{m:"2025-05",r:52985.54,mg:33956.40,o:57},{m:"2025-06",r:41356.00,mg:28003.03,o:46},{m:"2025-07",r:67618.53,mg:47680.15,o:70},{m:"2025-08",r:69214.72,mg:50659.79,o:55},{m:"2025-09",r:42075.74,mg:26971.36,o:47},{m:"2025-10",r:78376.06,mg:49583.93,o:75},{m:"2025-11",r:59626.30,mg:40381.55,o:52},{m:"2025-12",r:59052.30,mg:39006.53,o:57},{m:"2026-01",r:64473.71,mg:40995.64,o:60}],
+  by_channel:[{ch:"ecommerce",r:545779.37,mg:359866.84},{ch:"wholesale",r:395451.39,mg:262436.71},{ch:"retail",r:394432.07,mg:265374.73},{ch:"export",r:209984.92,mg:140888.98}],
+  by_cat:[{cat:"Standard",r:468919.00,mg:299638.14},{cat:"Gift Box",r:327279.14,mg:220571.12},{cat:"Luxury",r:303668.50,mg:189678.14},{cat:"Seasonal",r:282411.63,mg:194170.38},{cat:"Premium",r:126915.90,mg:94071.44}],
+  top_cust:[{n:"Diego Pérez",seg:"Retail",co:"Ecuador",o:11,r:18697.67},{n:"Daniela Vargas",seg:"Distributor",co:"Mexico",o:13,r:16864.35},{n:"Camila Sánchez",seg:"Wholesale",co:"UK",o:13,r:16436.70},{n:"Fernando Torres",seg:"Retail",co:"France",o:10,r:16082.84},{n:"Lucía Reyes",seg:"Wholesale",co:"France",o:11,r:15549.89},{n:"Camila Ramírez",seg:"E-commerce",co:"Chile",o:9,r:15194.66},{n:"Jorge Vargas",seg:"Retail",co:"France",o:13,r:15117.35},{n:"Andrés Morales",seg:"Wholesale",co:"UK",o:13,r:15116.64},{n:"Carlos Ortiz",seg:"E-commerce",co:"UK",o:14,r:13648.37},{n:"Ana Reyes",seg:"Retail",co:"USA",o:9,r:13516.96}],
+  top_prod:[{sku:"SKU0021",cat:"Luxury",u:836,r:40710.80,mg:34908.96},{sku:"SKU0006",cat:"Gift Box",u:770,r:38043.46,mg:29042.16},{sku:"SKU0003",cat:"Seasonal",u:751,r:36682.53,mg:27107.28},{sku:"SKU0046",cat:"Seasonal",u:804,r:35807.84,mg:24720.68},{sku:"SKU0016",cat:"Standard",u:938,r:34870.23,mg:14403.07},{sku:"SKU0018",cat:"Luxury",u:794,r:33260.33,mg:16673.67},{sku:"SKU0033",cat:"Standard",u:799,r:32019.49,mg:12731.63},{sku:"SKU0030",cat:"Standard",u:712,r:31926.86,mg:27818.62},{sku:"SKU0050",cat:"Standard",u:772,r:31681.12,mg:20610.64},{sku:"SKU0031",cat:"Standard",u:677,r:31343.67,mg:15332.62}],
+  by_country:[{co:"France",r:211875.55},{co:"Germany",r:197494.71},{co:"UK",r:163682.67},{co:"Spain",r:160332.32},{co:"USA",r:153116.01},{co:"Ecuador",r:144447.28},{co:"Netherlands",r:139009.12},{co:"Mexico",r:128539.06},{co:"Chile",r:124994.21},{co:"Canada",r:89634.02}]
+};
+
+const $=id=>document.getElementById(id);
+const fK=n=>n>=1e6?'$'+(n/1e6).toFixed(2)+'M':n>=1e3?'$'+(n/1e3).toFixed(1)+'K':'$'+n.toFixed(0);
+const f0=n=>'$'+Math.round(n).toLocaleString('es-EC');
+const CH={ecommerce:'#FF3B30',wholesale:'#FF9500',retail:'#34C759',export:'#007AFF'};
+const CAT={'Standard':'#007AFF','Gift Box':'#FF9500','Luxury':'#AF52DE','Seasonal':'#34C759','Premium':'#FF3B30'};
+const SEG={Retail:'ret',Distributor:'dist',Wholesale:'whl','E-commerce':'eco',Corporate:'corp'};
+
+Chart.defaults.font.family="'Inter',sans-serif";
+Chart.defaults.color='#AEAEB2';
+Chart.defaults.borderColor='#F2F2F4';
+
+const charts={};
+function mk(id,cfg){if(charts[id])charts[id].destroy();charts[id]=new Chart($(id).getContext('2d'),cfg)}
+
+function getF(){return{from:$('f-from').value,to:$('f-to').value,ch:$('f-ch').value,cat:$('f-cat').value,ctr:$('f-ctr').value}}
+function reset(){$('f-from').value='2024-01-01';$('f-to').value='2026-01-31';$('f-ch').value='';$('f-cat').value='';$('f-ctr').value='';render()}
+
+function filtered(f){
+  let months=RAW.by_month.filter(m=>m.m>=f.from.slice(0,7)&&m.m<=f.to.slice(0,7));
+  const tCh=RAW.by_channel.reduce((s,c)=>s+c.r,0);
+  const tCat=RAW.by_cat.reduce((s,c)=>s+c.r,0);
+  const tCtr=RAW.by_country.reduce((s,c)=>s+c.r,0);
+  let chM=1,catM=1,ctrM=1;
+  if(f.ch){const x=RAW.by_channel.find(c=>c.ch===f.ch);chM=x?x.r/tCh:1}
+  if(f.cat){const x=RAW.by_cat.find(c=>c.cat===f.cat);catM=x?x.r/tCat:1}
+  if(f.ctr){const x=RAW.by_country.find(c=>c.co===f.ctr);ctrM=x?x.r/tCtr:1}
+  const mult=chM*catM*ctrM;
+  const sm=months.map(m=>({...m,r:+(m.r*mult).toFixed(2),mg:+(m.mg*mult).toFixed(2),o:Math.round(m.o*mult)}));
+  return{sm,totR:sm.reduce((s,m)=>s+m.r,0),totM:sm.reduce((s,m)=>s+m.mg,0),totO:sm.reduce((s,m)=>s+m.o,0),
+    chs:f.ch?RAW.by_channel.filter(c=>c.ch===f.ch):RAW.by_channel,
+    cats:f.cat?RAW.by_cat.filter(c=>c.cat===f.cat):RAW.by_cat}
+}
+
+function render(){
+  const f=getF();
+  const{sm,totR,totM,totO,chs,cats}=filtered(f);
+  const tick=totO>0?totR/totO:0;
+  const mPct=totR>0?totM/totR*100:0;
+
+  $('kv1').textContent=fK(totR);
+  $('kv2').textContent=fK(totM);
+  $('kv2p').textContent=mPct.toFixed(1)+'% margen';
+  $('kv3').textContent=totO.toLocaleString('es-EC');
+  $('kv4').textContent=fK(tick);
+
+  // Monthly
+  mk('c-monthly',{type:'bar',data:{
+    labels:sm.map(m=>m.m),
+    datasets:[
+      {label:'Revenue',data:sm.map(m=>m.r),backgroundColor:'rgba(255,59,48,.15)',borderColor:'#FF3B30',borderWidth:1.5,borderRadius:4,borderSkipped:false,order:2},
+      {label:'Margen',data:sm.map(m=>m.mg),type:'line',borderColor:'#FF9500',backgroundColor:'rgba(255,149,0,.06)',borderWidth:2,pointRadius:3,pointBackgroundColor:'#FF9500',tension:.4,fill:true,order:1}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'top',labels:{boxWidth:10,font:{size:11},padding:14,usePointStyle:true}},
+        tooltip:{backgroundColor:'#fff',borderColor:'#D2D2D7',borderWidth:1,titleColor:'#1D1D1F',bodyColor:'#6E6E73',padding:10,callbacks:{label:ctx=>' '+fK(ctx.parsed.y)}}},
+      scales:{y:{ticks:{callback:v=>fK(v),font:{size:10}},grid:{color:'#F5F5F7'}},x:{ticks:{maxRotation:45,font:{size:9}},grid:{display:false}}}}
+  });
+
+  // Channel donut
+  const totCh=chs.reduce((s,c)=>s+c.r,0);
+  mk('c-channel',{type:'doughnut',data:{
+    labels:chs.map(c=>c.ch),
+    datasets:[{data:chs.map(c=>c.r),backgroundColor:chs.map(c=>CH[c.ch]||'#ccc'),borderWidth:3,borderColor:'#fff',hoverOffset:6}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'68%',
+      plugins:{legend:{display:false},tooltip:{backgroundColor:'#fff',borderColor:'#D2D2D7',borderWidth:1,titleColor:'#1D1D1F',bodyColor:'#6E6E73',padding:10,callbacks:{label:ctx=>' '+fK(ctx.parsed)+' ('+((ctx.parsed/totCh)*100).toFixed(1)+'%)'}}}}
+  });
+  $('ch-leg').innerHTML=chs.map(c=>`<div class="ch-item"><div class="ch-sw" style="background:${CH[c.ch]||'#aaa'}"></div><span class="ch-name">${c.ch}</span><span class="ch-val">${fK(c.r)}</span><span class="ch-pct">${((c.r/totCh)*100).toFixed(0)}%</span></div>`).join('');
+
+  // Category
+  mk('c-cat',{type:'bar',data:{
+    labels:cats.map(c=>c.cat),
+    datasets:[
+      {label:'Revenue',data:cats.map(c=>c.r),backgroundColor:'rgba(255,59,48,.12)',borderColor:'#FF3B30',borderWidth:1.5,borderRadius:5,borderSkipped:false},
+      {label:'Margen',data:cats.map(c=>c.mg),backgroundColor:'rgba(255,149,0,.12)',borderColor:'#FF9500',borderWidth:1.5,borderRadius:5,borderSkipped:false}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'top',labels:{boxWidth:10,font:{size:11},padding:14,usePointStyle:true}},tooltip:{backgroundColor:'#fff',borderColor:'#D2D2D7',borderWidth:1,titleColor:'#1D1D1F',bodyColor:'#6E6E73',padding:10,callbacks:{label:ctx=>' '+fK(ctx.parsed.y)}}},
+      scales:{y:{ticks:{callback:v=>fK(v),font:{size:10}},grid:{color:'#F5F5F7'}},x:{grid:{display:false},ticks:{font:{size:11}}}}}
+  });
+
+  // Countries
+  const cData=f.ctr?RAW.by_country.filter(c=>c.co===f.ctr):RAW.by_country;
+  const maxC=cData[0]?.r||1;
+  $('c-countries').innerHTML=cData.map((c,i)=>`
+    <div class="cr">
+      <span class="cn" style="font-weight:${i<3?'700':'400'};color:${i<3?'var(--t1)':'var(--t2)'}">${c.co}</span>
+      <div class="cb-bg"><div class="cb-fill" style="width:${(c.r/maxC*100).toFixed(1)}%"></div></div>
+      <span class="cv">${fK(c.r)}</span>
+    </div>`).join('');
+
+  // Top customers
+  const maxCR=RAW.top_cust[0].r;
+  $('t-cust').innerHTML=RAW.top_cust.map((c,i)=>`
+    <tr>
+      <td><span class="rank ${i<3?'t':''}">${i+1}</span></td>
+      <td><div style="font-weight:600;color:var(--t1)">${c.n}</div><div class="bar-m"><div class="bar-mf" style="width:${(c.r/maxCR*100).toFixed(1)}%"></div></div></td>
+      <td><span class="pill ${SEG[c.seg]||''}">${c.seg}</span></td>
+      <td style="color:var(--t4)">${c.co}</td>
+      <td style="color:var(--t4)">${c.o}</td>
+      <td>${f0(c.r)}</td>
+    </tr>`).join('');
+
+  // Top products
+  const maxPR=RAW.top_prod[0].r;
+  $('t-prod').innerHTML=RAW.top_prod.map((p,i)=>`
+    <tr>
+      <td><span class="rank ${i<3?'t':''}">${i+1}</span></td>
+      <td><div style="font-weight:600;color:var(--t1)">${p.sku}</div><div class="bar-m"><div class="bar-mf" style="width:${(p.r/maxPR*100).toFixed(1)}%;background:${CAT[p.cat]||'#999'}"></div></div></td>
+      <td><span class="pill" style="background:${CAT[p.cat]||'#eee'}18;color:${CAT[p.cat]||'#666'}">${p.cat}</span></td>
+      <td style="color:var(--t4)">${p.u.toLocaleString()}</td>
+      <td style="color:var(--t4)">${f0(p.mg)}</td>
+      <td>${f0(p.r)}</td>
+    </tr>`).join('');
+}
+
+['f-from','f-to','f-ch','f-cat','f-ctr'].forEach(id=>$(id).addEventListener('change',render));
+render();
+</script>
+</body>
+</html>

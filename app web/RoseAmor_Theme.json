@@ -1,0 +1,89 @@
+{
+  "name": "RoseAmor Apple Light",
+  "dataColors": [
+    "#FF3B30",
+    "#FF9500",
+    "#34C759",
+    "#007AFF",
+    "#AF52DE",
+    "#FF2D55",
+    "#5AC8FA",
+    "#FFCC00"
+  ],
+  "background": "#F5F5F7",
+  "foreground": "#1D1D1F",
+  "tableAccent": "#FF3B30",
+  "visualStyles": {
+    "*": {
+      "*": {
+        "fontFamily": [{ "value": "Inter" }],
+        "fontSize":   [{ "value": 12 }],
+        "color":      [{ "solid": { "color": "#1D1D1F" } }],
+        "background": [{ "solid": { "color": "#FFFFFF" } }]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [{ "solid": { "color": "#F5F5F7" } }],
+        "outspace":   [{ "solid": { "color": "#F5F5F7" } }]
+      }
+    },
+    "card": {
+      "*": {
+        "background":    [{ "solid": { "color": "#FFFFFF" } }],
+        "border":        [{ "solid": { "color": "#D2D2D7" } }],
+        "calloutValue":  [{ "fontSize": 28, "fontFamily": "Inter", "bold": true, "color": { "solid": { "color": "#1D1D1F" } } }],
+        "categoryLabel": [{ "fontSize": 11, "color": { "solid": { "color": "#6E6E73" } } }]
+      }
+    },
+    "lineChart": {
+      "*": {
+        "background": [{ "solid": { "color": "#FFFFFF" } }],
+        "gridline":   [{ "color": { "solid": { "color": "#F2F2F4" } } }]
+      }
+    },
+    "barChart": {
+      "*": {
+        "background": [{ "solid": { "color": "#FFFFFF" } }],
+        "gridline":   [{ "color": { "solid": { "color": "#F2F2F4" } } }]
+      }
+    },
+    "columnChart": {
+      "*": {
+        "background": [{ "solid": { "color": "#FFFFFF" } }],
+        "gridline":   [{ "color": { "solid": { "color": "#F2F2F4" } } }]
+      }
+    },
+    "donutChart": {
+      "*": {
+        "background": [{ "solid": { "color": "#FFFFFF" } }]
+      }
+    },
+    "tableEx": {
+      "*": {
+        "background":        [{ "solid": { "color": "#FFFFFF" } }],
+        "gridVertical":      [{ "color": { "solid": { "color": "#F2F2F4" } } }],
+        "gridHorizontal":    [{ "color": { "solid": { "color": "#F2F2F4" } } }],
+        "columnHeaders":     [{ "backColor": { "solid": { "color": "#F5F5F7" } }, "fontColor": { "solid": { "color": "#6E6E73" } }, "bold": true, "fontSize": 11 }],
+        "values":            [{ "backColor": { "solid": { "color": "#FFFFFF" } }, "fontColor": { "solid": { "color": "#1D1D1F" } } }],
+        "totals":            [{ "backColor": { "solid": { "color": "#F5F5F7" } }, "fontColor": { "solid": { "color": "#1D1D1F" } }, "bold": true }]
+      }
+    },
+    "slicer": {
+      "*": {
+        "background":     [{ "solid": { "color": "#FFFFFF" } }],
+        "border":         [{ "solid": { "color": "#D2D2D7" } }],
+        "fontColor":      [{ "solid": { "color": "#1D1D1F" } }],
+        "textSize":       [{ "value": 12 }],
+        "outlineColor":   [{ "solid": { "color": "#FF3B30" } }],
+        "selectionColor": [{ "solid": { "color": "#FF3B30" } }]
+      }
+    }
+  },
+  "textClasses": {
+    "callout":   { "fontSize": 45, "fontFace": "Inter", "color": "#1D1D1F" },
+    "title":     { "fontSize": 16, "fontFace": "Inter", "color": "#1D1D1F" },
+    "header":    { "fontSize": 12, "fontFace": "Inter", "color": "#6E6E73" },
+    "label":     { "fontSize": 11, "fontFace": "Inter", "color": "#6E6E73" }
+  }
+}

@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RoseAmor — Sales Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:        #F5F5F7;
+  --bg2:       #FFFFFF;
+  --bg3:       #F2F2F4;
+  --bg4:       #E8E8ED;
+  --border:    #D2D2D7;
+  --border-2:  #C7C7CC;
+  --text:      #1D1D1F;
+  --text-2:    #3A3A3C;
+  --text-3:    #6E6E73;
+  --text-4:    #AEAEB2;
+  --red:       #FF3B30;
+  --red-lt:    #FFF0EF;
+  --red-md:    #FFD7D5;
+  --green:     #34C759;
+  --green-lt:  #F0FFF4;
+  --blue:      #007AFF;
+  --blue-lt:   #EFF6FF;
+  --orange:    #FF9500;
+  --orange-lt: #FFF8EE;
+  --purple:    #AF52DE;
+  --purple-lt: #F8F0FF;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+  --shadow-md: 0 4px 12px rgba(0,0,0,.08), 0 2px 4px rgba(0,0,0,.04);
+  --shadow-lg: 0 8px 24px rgba(0,0,0,.1), 0 4px 8px rgba(0,0,0,.05);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Inter',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  font-size:14px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ── HEADER ──────────────────────────────────────── */
+header{
+  background:rgba(245,245,247,.85);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  padding:0 32px;
+  height:56px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:200;
+}
+.logo{
+  display:flex;align-items:center;gap:10px;
+  font-size:1.05rem;font-weight:600;letter-spacing:-.3px;
+  color:var(--text);
+}
+.logo-icon{
+  width:30px;height:30px;
+  background:var(--red);
+  border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.9rem;
+  box-shadow:0 2px 8px rgba(255,59,48,.3);
+}
+.logo-tag{
+  font-size:.65rem;font-weight:500;letter-spacing:.5px;
+  text-transform:uppercase;color:var(--text-3);
+  padding:2px 7px;border-radius:4px;
+  background:var(--bg3);border:1px solid var(--border);
+}
+.header-right{
+  display:flex;align-items:center;gap:16px;
+  font-size:.75rem;color:var(--text-3);
+}
+.status-dot{
+  display:flex;align-items:center;gap:5px;
+  font-size:.72rem;font-weight:500;color:var(--green);
+}
+.dot{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--green);
+}
+
+/* ── FILTER BAR ──────────────────────────────────── */
+.filters{
+  background:var(--bg2);
+  border-bottom:1px solid var(--border);
+  padding:10px 32px;
+  display:flex;gap:10px;flex-wrap:wrap;align-items:center;
+}
+.fg{display:flex;align-items:center;gap:6px}
+.fg label{
+  font-size:.68rem;font-weight:600;
+  text-transform:uppercase;letter-spacing:.8px;
+  color:var(--text-3);white-space:nowrap;
+}
+.fg select,.fg input{
+  background:var(--bg3);
+  border:1px solid var(--border);
+  color:var(--text-2);
+  padding:5px 10px;border-radius:8px;
+  font-size:.8rem;font-family:'Inter',sans-serif;
+  cursor:pointer;min-width:120px;
+  transition:border-color .15s,box-shadow .15s;
+  appearance:none;
+}
+.fg select:focus,.fg input:focus{
+  outline:none;
+  border-color:var(--blue);
+  box-shadow:0 0 0 3px rgba(0,122,255,.12);
+}
+.fg input[type=date]{min-width:130px}
+.sep{width:1px;height:18px;background:var(--border);margin:0 4px}
+.btn-reset{
+  margin-left:auto;
+  background:var(--bg3);
+  border:1px solid var(--border);
+  color:var(--text-3);
+  padding:5px 14px;border-radius:8px;
+  cursor:pointer;font-size:.75rem;
+  font-family:'Inter',sans-serif;
+  font-weight:500;
+  transition:all .15s;
+}
+.btn-reset:hover{
+  background:var(--red-lt);
+  border-color:var(--red-md);
+  color:var(--red);
+}
+
+/* ── MAIN ────────────────────────────────────────── */
+.main{padding:24px 32px 48px;max-width:1680px;margin:0 auto}
+
+/* ── SECTION LABEL ───────────────────────────────── */
+.sec{
+  font-size:.65rem;font-weight:600;
+  text-transform:uppercase;letter-spacing:1.5px;
+  color:var(--text-4);margin-bottom:12px;
+  display:flex;align-items:center;gap:8px;
+}
+.sec::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* ── KPI GRID ────────────────────────────────────── */
+.kpi-grid{
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:12px;margin-bottom:24px;
+}
+.kpi{
+  background:var(--bg2);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:20px 20px 16px;
+  box-shadow:var(--shadow-sm);
+  transition:box-shadow .2s,transform .2s,border-color .2s;
+  cursor:default;position:relative;overflow:hidden;
+}
+.kpi:hover{
+  box-shadow:var(--shadow-md);
+  transform:translateY(-2px);
+  border-color:var(--border-2);
+}
+.kpi-stripe{
+  position:absolute;top:0;left:0;right:0;height:3px;
+  border-radius:14px 14px 0 0;
+}
+.kpi-icon{
+  width:34px;height:34px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1rem;margin-bottom:12px;
+}
+.kpi-label{
+  font-size:.65rem;font-weight:600;letter-spacing:.8px;
+  text-transform:uppercase;color:var(--text-3);margin-bottom:4px;
+}
+.kpi-val{
+  font-size:1.85rem;font-weight:700;
+  letter-spacing:-.5px;color:var(--text);line-height:1;
+}
+.kpi-val.md{font-size:1.5rem}
+.kpi-foot{
+  margin-top:10px;display:flex;align-items:center;gap:6px;
+}
+.badge{
+  display:inline-flex;align-items:center;gap:3px;
+  padding:2px 8px;border-radius:20px;
+  font-size:.65rem;font-weight:600;letter-spacing:.2px;
+}
+
+/* ── CARD ────────────────────────────────────────── */
+.card{
+  background:var(--bg2);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:20px 22px;
+  box-shadow:var(--shadow-sm);
+}
+.card-title{
+  font-size:.65rem;font-weight:600;
+  text-transform:uppercase;letter-spacing:1px;
+  color:var(--text-3);margin-bottom:16px;
+  display:flex;align-items:center;gap:7px;
+}
+.ct-dot{
+  width:6px;height:6px;border-radius:50%;
+}
+
+/* ── GRIDS ───────────────────────────────────────── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.g3{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-bottom:12px}
+.g2b{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+
+/* ── TABLES ──────────────────────────────────────── */
+.tbl-scroll{overflow-y:auto;max-height:280px}
+.tbl-scroll::-webkit-scrollbar{width:4px}
+.tbl-scroll::-webkit-scrollbar-track{background:var(--bg3);border-radius:2px}
+.tbl-scroll::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:2px}
+table{width:100%;border-collapse:collapse;font-size:.8rem}
+thead th{
+  position:sticky;top:0;background:var(--bg2);z-index:1;
+  text-align:left;
+  font-size:.6rem;font-weight:600;letter-spacing:.8px;
+  text-transform:uppercase;color:var(--text-4);
+  padding:0 8px 10px;
+  border-bottom:1px solid var(--border);
+}
+thead th:last-child{text-align:right}
+tbody tr{border-bottom:1px solid var(--bg3);transition:background .1s}
+tbody tr:hover td{background:var(--bg3)}
+tbody td{padding:8px 8px;color:var(--text-2);vertical-align:middle}
+tbody td:last-child{text-align:right;color:var(--text);font-weight:600}
+.rank{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:18px;height:18px;border-radius:5px;
+  background:var(--bg3);
+  font-size:.62rem;font-weight:700;color:var(--text-3);
+  margin-right:4px;
+}
+.rank.t{background:var(--red-md);color:var(--red)}
+.pill{
+  display:inline-block;
+  padding:2px 8px;border-radius:20px;
+  font-size:.62rem;font-weight:600;
+  background:var(--bg3);color:var(--text-3);
+}
+.pill.dist{background:var(--blue-lt);color:var(--blue)}
+.pill.ret{background:var(--green-lt);color:#1a7f33}
+.pill.whl{background:var(--orange-lt);color:#c65f00}
+.pill.eco{background:var(--red-lt);color:var(--red)}
+.pill.corp{background:var(--purple-lt);color:var(--purple)}
+.bar-micro{height:3px;background:var(--bg3);border-radius:2px;margin-top:4px;overflow:hidden}
+.bar-micro-fill{height:100%;background:linear-gradient(90deg,var(--red),#ff6b63);border-radius:2px}
+.amt{color:var(--text) !important;font-weight:600 !important}
+
+/* ── CHANNEL LAYOUT ──────────────────────────────── */
+.ch-wrap{display:flex;align-items:center;gap:16px;height:240px}
+.ch-legend-list{display:flex;flex-direction:column;gap:8px;min-width:160px}
+.ch-item{display:flex;align-items:center;gap:8px;font-size:.75rem}
+.ch-swatch{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+.ch-name{flex:1;color:var(--text-2)}
+.ch-val{font-weight:600;color:var(--text)}
+.ch-pct{font-size:.68rem;color:var(--text-3)}
+
+/* ── COUNTRY BARS ────────────────────────────────── */
+.country-rows{display:flex;flex-direction:column;gap:10px;margin-top:4px}
+.country-row{display:flex;align-items:center;gap:10px}
+.cn-name{font-size:.76rem;color:var(--text-2);width:96px;flex-shrink:0}
+.cn-bar-bg{flex:1;height:5px;background:var(--bg3);border-radius:3px;overflow:hidden}
+.cn-bar-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--red),#ff6b63)}
+.cn-val{font-size:.72rem;font-weight:600;color:var(--text);width:64px;text-align:right;flex-shrink:0}
+
+/* ── FOOTER ──────────────────────────────────────── */
+footer{
+  text-align:center;padding:20px;
+  font-size:.65rem;letter-spacing:.8px;text-transform:uppercase;
+  color:var(--text-4);border-top:1px solid var(--border);
+}
+
+/* ── RESPONSIVE ──────────────────────────────────── */
+@media(max-width:1100px){
+  .kpi-grid{grid-template-columns:repeat(3,1fr)}
+  .g3,.g2{grid-template-columns:1fr}
+}
+@media(max-width:700px){
+  .kpi-grid{grid-template-columns:repeat(2,1fr)}
+  .main{padding:16px}
+  .filters{padding:10px 16px}
+  header{padding:0 16px}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <div class="logo-icon">🌹</div>
+    RoseAmor
+    <span class="logo-tag">Sales Intelligence</span>
+  </div>
+  <div class="header-right">
+    <div class="status-dot">
+      <div class="dot"></div>
+      Datos actualizados
+    </div>
+    <span>2024 – 2026</span>
+    <span style="color:var(--text-3);font-weight:500">Ing. Kevin Fuel</span>
+  </div>
+</header>
+
+<!-- FILTERS -->
+<div class="filters">
+  <div class="fg">
+    <label>Desde</label>
+    <input type="date" id="f-from" value="2024-01-01">
+  </div>
+  <div class="fg">
+    <label>Hasta</label>
+    <input type="date" id="f-to" value="2026-01-31">
+  </div>
+  <div class="sep"></div>
+  <div class="fg">
+    <label>Canal</label>
+    <select id="f-channel">
+      <option value="">Todos los canales</option>
+      <option>ecommerce</option>
+      <option>wholesale</option>
+      <option>retail</option>
+      <option>export</option>
+    </select>
+  </div>
+  <div class="fg">
+    <label>Categoría</label>
+    <select id="f-category">
+      <option value="">Todas las categorías</option>
+      <option>Standard</option>
+      <option>Gift Box</option>
+      <option>Luxury</option>
+      <option>Seasonal</option>
+      <option>Premium</option>
+    </select>
+  </div>
+  <div class="fg">
+    <label>País</label>
+    <select id="f-country">
+      <option value="">Todos los países</option>
+      <option>France</option>
+      <option>Germany</option>
+      <option>Uk</option>
+      <option>Spain</option>
+      <option>Usa</option>
+      <option>Ecuador</option>
+      <option>Netherlands</option>
+      <option>Mexico</option>
+      <option>Chile</option>
+      <option>Canada</option>
+    </select>
+  </div>
+  <button class="btn-reset" onclick="resetFilters()">↺ Limpiar filtros</button>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- KPIs -->
+  <div class="sec">Indicadores clave de rendimiento</div>
+  <div class="kpi-grid">
+
+    <div class="kpi">
+      <div class="kpi-stripe" style="background:var(--red)"></div>
+      <div class="kpi-icon" style="background:var(--red-lt)">💰</div>
+      <div class="kpi-label">Ventas Totales</div>
+      <div class="kpi-val" id="kpi-revenue">$1.55M</div>
+      <div class="kpi-foot">
+        <span class="badge" style="background:var(--green-lt);color:#1a7f33">▲ Revenue bruto</span>
+      </div>
+    </div>
+
+    <div class="kpi">
+      <div class="kpi-stripe" style="background:var(--orange)"></div>
+      <div class="kpi-icon" style="background:var(--orange-lt)">📈</div>
+      <div class="kpi-label">Margen Total</div>
+      <div class="kpi-val" id="kpi-margin">$1.03M</div>
+      <div class="kpi-foot">
+        <span class="badge" style="background:var(--orange-lt);color:#c65f00" id="kpi-mpct">66.5% margen</span>
+      </div>
+    </div>
+
+    <div class="kpi">
+      <div class="kpi-stripe" style="background:var(--green)"></div>
+      <div class="kpi-icon" style="background:var(--green-lt)">📦</div>
+      <div class="kpi-label">Número de Pedidos</div>
+      <div class="kpi-val" id="kpi-orders">1,476</div>
+      <div class="kpi-foot">
+        <span class="badge" style="background:var(--green-lt);color:#1a7f33">✓ Órdenes limpias</span>
+      </div>
+    </div>
+
+    <div class="kpi">
+      <div class="kpi-stripe" style="background:var(--blue)"></div>
+      <div class="kpi-icon" style="background:var(--blue-lt)">🎟</div>
+      <div class="kpi-label">Ticket Promedio</div>
+      <div class="kpi-val md" id="kpi-ticket">$1,047</div>
+      <div class="kpi-foot">
+        <span class="badge" style="background:var(--blue-lt);color:var(--blue)">Revenue / Pedidos</span>
+      </div>
+    </div>
+
+    <div class="kpi">
+      <div class="kpi-stripe" style="background:var(--purple)"></div>
+      <div class="kpi-icon" style="background:var(--purple-lt)">👥</div>
+      <div class="kpi-label">Clientes Activos</div>
+      <div class="kpi-val" id="kpi-customers">200</div>
+      <div class="kpi-foot">
+        <span class="badge" style="background:var(--purple-lt);color:var(--purple)">10 países</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ROW 1 -->
+  <div class="g3">
+    <div class="card">
+      <div class="card-title">
+        <span class="ct-dot" style="background:var(--red)"></span>
+        Evolución mensual — Revenue vs Margen
+      </div>
+      <div style="height:250px"><canvas id="chart-monthly"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">
+        <span class="ct-dot" style="background:var(--orange)"></span>
+        Ventas por Canal
+      </div>
+      <div class="ch-wrap">
+        <div style="flex:1;height:100%"><canvas id="chart-channel"></canvas></div>
+        <div class="ch-legend-list" id="ch-legend"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROW 2 -->
+  <div class="g2">
+    <div class="card">
+      <div class="card-title">
+        <span class="ct-dot" style="background:var(--green)"></span>
+        Revenue & Margen por Categoría
+      </div>
+      <div style="height:240px"><canvas id="chart-category"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">
+        <span class="ct-dot" style="background:var(--blue)"></span>
+        Top 10 Países por Ingresos
+      </div>
+      <div class="country-rows" id="country-rows"></div>
+    </div>
+  </div>
+
+  <!-- ROW 3 -->
+  <div class="g2b">
+    <div class="card">
+      <div class="card-title">
+        <span class="ct-dot" style="background:var(--red)"></span>
+        Top 10 Clientes por Ingresos
+      </div>
+      <div class="tbl-scroll">
+        <table>
+          <thead><tr>
+            <th>#</th><th>Cliente</th><th>Segmento</th>
+            <th>País</th><th>Órdenes</th><th>Revenue</th>
+          </tr></thead>
+          <tbody id="tbl-customers"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">
+        <span class="ct-dot" style="background:var(--orange)"></span>
+        Top 10 Productos más Vendidos
+      </div>
+      <div class="tbl-scroll">
+        <table>
+          <thead><tr>
+            <th>#</th><th>SKU</th><th>Categoría</th>
+            <th>Unidades</th><th>Revenue</th>
+          </tr></thead>
+          <tbody id="tbl-products"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>Desarrollado por: Ing. Kevin Fuel &nbsp;·&nbsp; RoseAmor Sales Intelligence &nbsp;·&nbsp; 2024 – 2026</footer>
+
+<script>
+const RAW = {
+  by_month:[{"month_label":"2024-01","revenue":59718.95,"margin":38560.52,"orders":57},{"month_label":"2024-02","revenue":53612.7,"margin":33610.48,"orders":56},{"month_label":"2024-03","revenue":64985.22,"margin":42593.97,"orders":58},{"month_label":"2024-04","revenue":63265.98,"margin":43367.99,"orders":59},{"month_label":"2024-05","revenue":68029.0,"margin":45059.01,"orders":63},{"month_label":"2024-06","revenue":54530.15,"margin":36362.11,"orders":47},{"month_label":"2024-07","revenue":63557.69,"margin":40756.2,"orders":62},{"month_label":"2024-08","revenue":83365.09,"margin":58159.68,"orders":74},{"month_label":"2024-09","revenue":68302.41,"margin":46682.24,"orders":62},{"month_label":"2024-10","revenue":76540.75,"margin":48723.15,"orders":66},{"month_label":"2024-11","revenue":57438.54,"margin":38140.58,"orders":60},{"month_label":"2024-12","revenue":66512.17,"margin":43309.31,"orders":69},{"month_label":"2025-01","revenue":62347.18,"margin":45144.25,"orders":55},{"month_label":"2025-02","revenue":65008.74,"margin":43036.08,"orders":63},{"month_label":"2025-03","revenue":51971.46,"margin":33035.25,"orders":49},{"month_label":"2025-04","revenue":51682.82,"margin":34788.06,"orders":57},{"month_label":"2025-05","revenue":52985.54,"margin":33956.4,"orders":57},{"month_label":"2025-06","revenue":41356.0,"margin":28003.03,"orders":46},{"month_label":"2025-07","revenue":67618.53,"margin":47680.15,"orders":70},{"month_label":"2025-08","revenue":69214.72,"margin":50659.79,"orders":55},{"month_label":"2025-09","revenue":42075.74,"margin":26971.36,"orders":47},{"month_label":"2025-10","revenue":78376.06,"margin":49583.93,"orders":75},{"month_label":"2025-11","revenue":59626.3,"margin":40381.55,"orders":52},{"month_label":"2025-12","revenue":59052.3,"margin":39006.53,"orders":57},{"month_label":"2026-01","revenue":64473.71,"margin":40995.64,"orders":60}],
+  by_channel:[{"channel":"ecommerce","revenue":545779.37,"margin":359866.84},{"channel":"wholesale","revenue":395451.39,"margin":262436.71},{"channel":"retail","revenue":394432.07,"margin":265374.73},{"channel":"export","revenue":209984.92,"margin":140888.98}],
+  by_category:[{"category":"Standard","revenue":468919.0,"margin":299638.14},{"category":"Gift Box","revenue":327279.14,"margin":220571.12},{"category":"Luxury","revenue":303668.5,"margin":189678.14},{"category":"Seasonal","revenue":282411.63,"margin":194170.38},{"category":"Premium","revenue":126915.9,"margin":94071.44},{"category":"Uncategorized","revenue":36453.58,"margin":30438.04}],
+  top_customers:[{"name":"Diego Pérez","segment":"Retail","country":"Ecuador","orders":11,"revenue":18697.67},{"name":"Daniela Vargas","segment":"Distributor","country":"Mexico","orders":13,"revenue":16864.35},{"name":"Camila Sánchez","segment":"Wholesale","country":"Uk","orders":13,"revenue":16436.7},{"name":"Fernando Torres","segment":"Retail","country":"France","orders":10,"revenue":16082.84},{"name":"Lucía Reyes","segment":"Wholesale","country":"France","orders":11,"revenue":15549.89},{"name":"Camila Ramírez","segment":"E-Commerce","country":"Chile","orders":9,"revenue":15194.66},{"name":"Jorge Vargas","segment":"Retail","country":"France","orders":13,"revenue":15117.35},{"name":"Andrés Morales","segment":"Wholesale","country":"Uk","orders":13,"revenue":15116.64},{"name":"Carlos Ortiz","segment":"E-Commerce","country":"Uk","orders":14,"revenue":13648.37},{"name":"Ana Reyes","segment":"Retail","country":"Usa","orders":9,"revenue":13516.96}],
+  top_products:[{"sku":"SKU0021","category":"Luxury","units":836,"revenue":40710.8},{"sku":"SKU0006","category":"Gift Box","units":770,"revenue":38043.46},{"sku":"SKU0003","category":"Seasonal","units":751,"revenue":36682.53},{"sku":"SKU0046","category":"Seasonal","units":804,"revenue":35807.84},{"sku":"SKU0016","category":"Standard","units":938,"revenue":34870.23},{"sku":"SKU0018","category":"Luxury","units":794,"revenue":33260.33},{"sku":"SKU0033","category":"Standard","units":799,"revenue":32019.49},{"sku":"SKU0030","category":"Standard","units":712,"revenue":31926.86},{"sku":"SKU0050","category":"Standard","units":772,"revenue":31681.12},{"sku":"SKU0031","category":"Standard","units":677,"revenue":31343.67}],
+  by_country:[{"country":"France","revenue":211875.55},{"country":"Germany","revenue":197494.71},{"country":"Uk","revenue":163682.67},{"country":"Spain","revenue":160332.32},{"country":"Usa","revenue":153116.01},{"country":"Ecuador","revenue":144447.28},{"country":"Netherlands","revenue":139009.12},{"country":"Mexico","revenue":128539.06},{"country":"Chile","revenue":124994.21},{"country":"Canada","revenue":89634.02}]
+};
+
+const $  = id => document.getElementById(id);
+const fK = n => n>=1e6?'$'+(n/1e6).toFixed(2)+'M':n>=1e3?'$'+(n/1e3).toFixed(1)+'K':'$'+n.toFixed(0);
+const f0 = n => '$'+n.toLocaleString('en-US',{maximumFractionDigits:0});
+
+const CH_COLORS = {ecommerce:'#FF3B30',wholesale:'#FF9500',retail:'#34C759',export:'#007AFF'};
+const CAT_COLORS = {Standard:'#007AFF',GiftBox:'#FF9500',Luxury:'#AF52DE',Seasonal:'#34C759',Premium:'#FF3B30',Uncategorized:'#AEAEB2'};
+const SEG = {Retail:'ret',Distributor:'dist',Wholesale:'whl','E-Commerce':'eco',Corporate:'corp','E-commerce':'eco'};
+
+Chart.defaults.font.family = "'Inter', sans-serif";
+Chart.defaults.color = '#6E6E73';
+Chart.defaults.borderColor = '#E8E8ED';
+
+const charts = {};
+function mk(id,cfg){ if(charts[id]) charts[id].destroy(); charts[id]=new Chart($(id).getContext('2d'),cfg); }
+
+function getF(){ return { from:$('f-from').value, to:$('f-to').value, channel:$('f-channel').value, category:$('f-category').value, country:$('f-country').value }; }
+function resetFilters(){ $('f-from').value='2024-01-01';$('f-to').value='2026-01-31';$('f-channel').value='';$('f-category').value='';$('f-country').value='';render(); }
+
+function filtered(f){
+  let months = RAW.by_month.filter(m=>m.month_label>=f.from.slice(0,7)&&m.month_label<=f.to.slice(0,7));
+  const tCh=RAW.by_channel.reduce((s,c)=>s+c.revenue,0);
+  const tCat=RAW.by_category.reduce((s,c)=>s+c.revenue,0);
+  const tCnt=RAW.by_country.reduce((s,c)=>s+c.revenue,0);
+  let chM=1,catM=1,cntM=1;
+  if(f.channel){  const r=RAW.by_channel.find(c=>c.channel===f.channel);  chM=r?r.revenue/tCh:1; }
+  if(f.category){ const r=RAW.by_category.find(c=>c.category===f.category); catM=r?r.revenue/tCat:1; }
+  if(f.country){  const r=RAW.by_country.find(c=>c.country===f.country);  cntM=r?r.revenue/tCnt:1; }
+  const mult=chM*catM*cntM;
+  const sm=months.map(m=>({...m,revenue:+(m.revenue*mult).toFixed(2),margin:+(m.margin*mult).toFixed(2),orders:Math.round(m.orders*mult)}));
+  return { sm, totRev:sm.reduce((s,m)=>s+m.revenue,0), totMargin:sm.reduce((s,m)=>s+m.margin,0), totOrders:sm.reduce((s,m)=>s+m.orders,0),
+    channels:f.channel?RAW.by_channel.filter(c=>c.channel===f.channel):RAW.by_channel,
+    cats:f.category?RAW.by_category.filter(c=>c.category===f.category):RAW.by_category };
+}
+
+function render(){
+  const f=getF();
+  const {sm,totRev,totMargin,totOrders,channels,cats}=filtered(f);
+  const ticket=totOrders>0?totRev/totOrders:0;
+  const mPct=totRev>0?(totMargin/totRev*100):0;
+
+  $('kpi-revenue').textContent=fK(totRev);
+  $('kpi-margin').textContent=fK(totMargin);
+  $('kpi-mpct').textContent=mPct.toFixed(1)+'% margen';
+  $('kpi-orders').textContent=totOrders.toLocaleString();
+  $('kpi-ticket').textContent=fK(ticket);
+
+  // Monthly
+  mk('chart-monthly',{
+    type:'bar',
+    data:{
+      labels:sm.map(m=>m.month_label),
+      datasets:[
+        {label:'Revenue',data:sm.map(m=>m.revenue),backgroundColor:'rgba(255,59,48,.15)',borderColor:'#FF3B30',borderWidth:1.5,borderRadius:4,borderSkipped:false,order:2},
+        {label:'Margen',data:sm.map(m=>m.margin),type:'line',borderColor:'#FF9500',backgroundColor:'rgba(255,149,0,.08)',borderWidth:2,pointRadius:2.5,pointBackgroundColor:'#FF9500',tension:.4,fill:true,order:1}
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{
+        legend:{position:'top',labels:{boxWidth:10,font:{size:11},padding:16,usePointStyle:true}},
+        tooltip:{backgroundColor:'#fff',borderColor:'#D2D2D7',borderWidth:1,titleColor:'#1D1D1F',bodyColor:'#6E6E73',padding:10,callbacks:{label:ctx=>' '+fK(ctx.parsed.y)}}
+      },
+      scales:{
+        y:{ticks:{callback:v=>fK(v),font:{size:10}},grid:{color:'#F2F2F4'}},
+        x:{ticks:{maxRotation:45,font:{size:9}},grid:{display:false}}
+      }
+    }
+  });
+
+  // Channel donut
+  const totCh=channels.reduce((s,c)=>s+c.revenue,0);
+  mk('chart-channel',{
+    type:'doughnut',
+    data:{
+      labels:channels.map(c=>c.channel),
+      datasets:[{data:channels.map(c=>c.revenue),backgroundColor:channels.map(c=>CH_COLORS[c.channel]||'#AEAEB2'),borderWidth:3,borderColor:'#FFFFFF',hoverOffset:6}]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,cutout:'68%',
+      plugins:{
+        legend:{display:false},
+        tooltip:{backgroundColor:'#fff',borderColor:'#D2D2D7',borderWidth:1,titleColor:'#1D1D1F',bodyColor:'#6E6E73',padding:10,callbacks:{label:ctx=>' '+fK(ctx.parsed)+' ('+((ctx.parsed/totCh)*100).toFixed(1)+'%)'}}
+      }
+    }
+  });
+  $('ch-legend').innerHTML=channels.map(c=>`
+    <div class="ch-item">
+      <div class="ch-swatch" style="background:${CH_COLORS[c.channel]||'#aaa'}"></div>
+      <span class="ch-name">${c.channel}</span>
+      <span class="ch-val">${fK(c.revenue)}</span>
+      <span class="ch-pct">${((c.revenue/totCh)*100).toFixed(0)}%</span>
+    </div>`).join('');
+
+  // Category
+  mk('chart-category',{
+    type:'bar',
+    data:{
+      labels:cats.map(c=>c.category),
+      datasets:[
+        {label:'Revenue',data:cats.map(c=>c.revenue),backgroundColor:'rgba(255,59,48,.12)',borderColor:'#FF3B30',borderWidth:1.5,borderRadius:5,borderSkipped:false},
+        {label:'Margen', data:cats.map(c=>c.margin), backgroundColor:'rgba(255,149,0,.12)',borderColor:'#FF9500',borderWidth:1.5,borderRadius:5,borderSkipped:false}
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'top',labels:{boxWidth:10,font:{size:11},padding:16,usePointStyle:true}},tooltip:{backgroundColor:'#fff',borderColor:'#D2D2D7',borderWidth:1,titleColor:'#1D1D1F',bodyColor:'#6E6E73',padding:10,callbacks:{label:ctx=>' '+fK(ctx.parsed.y)}}},
+      scales:{y:{ticks:{callback:v=>fK(v),font:{size:10}},grid:{color:'#F2F2F4'}},x:{grid:{display:false},ticks:{font:{size:10}}}}
+    }
+  });
+
+  // Countries
+  const cData=f.country?RAW.by_country.filter(c=>c.country===f.country):RAW.by_country;
+  const maxC=cData[0]?.revenue||1;
+  $('country-rows').innerHTML=cData.map((c,i)=>`
+    <div class="country-row">
+      <span class="cn-name" style="font-weight:${i<3?'600':'400'}">${c.country}</span>
+      <div class="cn-bar-bg"><div class="cn-bar-fill" style="width:${(c.revenue/maxC*100).toFixed(1)}%"></div></div>
+      <span class="cn-val">${fK(c.revenue)}</span>
+    </div>`).join('');
+
+  // Top customers
+  const maxCR=RAW.top_customers[0].revenue;
+  $('tbl-customers').innerHTML=RAW.top_customers.map((c,i)=>`
+    <tr>
+      <td><span class="rank ${i<3?'t':''}">${i+1}</span></td>
+      <td><div style="font-weight:500">${c.name}</div><div class="bar-micro"><div class="bar-micro-fill" style="width:${(c.revenue/maxCR*100).toFixed(1)}%"></div></div></td>
+      <td><span class="pill ${SEG[c.segment]||''}">${c.segment}</span></td>
+      <td style="color:var(--text-3)">${c.country}</td>
+      <td style="color:var(--text-3)">${c.orders}</td>
+      <td class="amt">${f0(c.revenue)}</td>
+    </tr>`).join('');
+
+  // Top products
+  const catColor={Luxury:'#AF52DE','Gift Box':'#FF9500',Seasonal:'#34C759',Standard:'#007AFF',Premium:'#FF3B30',Uncategorized:'#AEAEB2'};
+  const maxPR=RAW.top_products[0].revenue;
+  $('tbl-products').innerHTML=RAW.top_products.map((p,i)=>`
+    <tr>
+      <td><span class="rank ${i<3?'t':''}">${i+1}</span></td>
+      <td><div style="font-weight:500">${p.sku}</div><div class="bar-micro"><div class="bar-micro-fill" style="width:${(p.revenue/maxPR*100).toFixed(1)}%;background:${catColor[p.category]||'#999'}"></div></div></td>
+      <td><span class="pill" style="background:${catColor[p.category]||'#ddd'}18;color:${catColor[p.category]||'#666'}">${p.category}</span></td>
+      <td style="color:var(--text-3)">${p.units.toLocaleString()}</td>
+      <td class="amt">${f0(p.revenue)}</td>
+    </tr>`).join('');
+}
+
+['f-from','f-to','f-channel','f-category','f-country'].forEach(id=>$(id).addEventListener('change',render));
+render();
+</script>
+</body>
+</html>
